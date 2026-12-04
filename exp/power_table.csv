@@ -1,0 +1,15 @@
+test,kind,pilot_n,pilot_mean,pilot_sd,assumed_true,power_n24,power_n16
+2.3 P2q0 - Gq(matched s) [pilot: P2q0 - G_q0.2],equiv,8,0.0,0.2,0.0,1.0,0.97
+2.5 P6split - P6,equiv,8,-0.11,0.38,0.0,0.61,0.3
+2.6 N6 - P6,equiv,8,0.03,0.14,0.0,1.0,1.0
+3.1 strong blur (pooled) - P6,equiv,7,0.05,0.06,0.0,1.0,1.0
+"3.1 same, if true diff = pilot mean",equiv,7,0.05,0.06,0.05,1.0,1.0
+3.2 weak blur (0.5 px) - P6,less,7,-1.0,0.39,-1.0,1.0,1.0
+3.3 X6 - P6 (run 1),greater,8,0.28,0.12,0.28,1.0,1.0
+3.3 X6 - P6 (run 2),greater,7,0.23,0.14,0.23,1.0,1.0
+3.3 X6 - P6 if true effect halves (0.12),greater,7,0.23,0.14,0.12,0.99,0.94
+3.4 B2.5_12 - P12 gain,equiv,8,0.01,0.14,0.0,1.0,1.0
+3.5 fellow cost B2.5_12 - P12 > 0.5,greater,8,1.53,0.46,1.53,1.0,1.0
+3.6 fellow B2.5_6 - P6,equiv,8,0.09,0.07,0.09,1.0,1.0
+1.7 fellow P6 - G [pilot: P6 - P2],equiv,8,0.02,0.11,0.0,1.0,1.0
+2.1 per-network slope of gain on s > 0,greater,8,2.13,0.51,2.13,1.0,1.0

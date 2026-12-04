@@ -1,0 +1,6 @@
+__pycache__/
+exp/out_main/
+exp/out_validation/
+pilot/out/
+trace_*.json
+exp/*.png
