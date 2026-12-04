@@ -88,7 +88,7 @@ for j, (a, b, lab) in enumerate(comps):
     ax.errorbar([j], [mm], yerr=[hh], fmt="_", color=OI["black"], ms=20, mew=1.6, elinewidth=1.2, zorder=3)
     for v in lowv:                                          # off-scale network, drawn at the axis edge and labelled
         ax.scatter([j + 0.3], [-0.93], marker="v", color=OI["verm"], s=30, zorder=4)
-        ax.text(j + 0.38, -0.93, f"1 network at {v:.1f}", fontsize=7.5, va="center", ha="left")
+        ax.text(j + 0.38, -0.93, f"1 network, ≤ {v:.1f} (censored)", fontsize=7.5, va="center", ha="left")
 ax.set_ylim(-1.0, 0.55)
 ax.axhline(0, color=OI["black"], lw=0.7)
 for y in (-0.2, 0.2):
@@ -99,6 +99,8 @@ fig.savefig(f"{prefix}_fig2_dose.png", dpi=200); plt.close(fig)
 
 # ---------------- Figure 3: mode and cost
 meta = json.load(open(os.path.join(OUT, "results_meta.json"))); hand = {float(k): v for k, v in meta["handicap_lines"].items()}
+# number of networks whose blurred-fellow-eye probe threshold was censored at the upper limit (the mean handicap is then a lower bound)
+ncens = {sg: sum(bool(json.load(open(os.path.join(OUT, "rear", f"main_{seed}.json")))["probe"][str(sg)]["censored"]) for seed in g.index) for sg in BLUR_LEVELS}
 fig, axs = plt.subplots(1, 3, figsize=(14.2, 4.3), constrained_layout=True, gridspec_kw={"width_ratios": [1.35, 0.8, 1.15]})
 ax = axs[0]
 pm, ph = mci(g["P6"]); gm, gh = mci(g["G"])
@@ -109,8 +111,8 @@ for j, sg in enumerate(BLUR_LEVELS):
 ax.errorbar(xpos, [mci(g[bname(sg, 6)])[0] for sg in BLUR_LEVELS], yerr=[mci(g[bname(sg, 6)])[1] for sg in BLUR_LEVELS], fmt="-o", color=OI["orange"], ms=5, lw=1.6, elinewidth=1.1, zorder=3)
 ymax = max(g[[bname(sg, 6) for sg in BLUR_LEVELS]].values.max(), pm) + 0.15
 for j, sg in enumerate(BLUR_LEVELS):
-    ax.text(j, ymax + 0.12, f"{hand[sg]:+.1f}", ha="center", va="bottom", fontsize=8, color=OI["orange"])
-ax.text(-0.4, ymax + 0.42, "Blurred fellow eye minus amblyopic eye before treatment (lines; positive = fellow sees worse)", ha="left", va="bottom", fontsize=7.5)
+    ax.text(j, ymax + 0.12, ("≥" if ncens[sg] else "") + f"{hand[sg]:+.1f}", ha="center", va="bottom", fontsize=8, color=OI["orange"])
+ax.text(-0.4, ymax + 0.42, "Blurred fellow eye minus amblyopic eye before treatment (lines; + = fellow sees worse; ≥ = lower bound)", ha="left", va="bottom", fontsize=7.5)
 ax.text(len(BLUR_LEVELS) - 0.35, pm, "Fellow eye\ncovered 6 h", fontsize=8, ha="left", va="center", bbox=dict(fc="white", ec="none", pad=1.5))
 ax.text(len(BLUR_LEVELS) - 0.35, gm, "Glasses only", fontsize=8, ha="left", va="center", bbox=dict(fc="white", ec="none", pad=1.5)); ax.set_xlim(-0.6, len(BLUR_LEVELS) + 1.25)
 ax.set_ylim(min(0, g[[bname(sg, 6) for sg in BLUR_LEVELS]].values.min() - 0.1), ymax + 0.75); ax.set_xticks(xpos); ax.set_xticklabels(BLUR_LEVELS)
@@ -129,6 +131,9 @@ modes = [("P6", "Covered\n6 h", OI["black"]), ("N6", "Noise\n6 h", OI["sky"]), (
          ("P12", "Covered\n12 h", OI["black"]), (bname(2.5, 12), "Blur 2.5\n12 h", OI["orange"])]
 for j, (c, lab, col) in enumerate(modes):
     dots(ax, j, f[c].values, col, alpha=0.55); mm, hh = mci(f[c])
+    for seed in f.index:                                    # censored fellow-eye threshold at day 240: the plotted loss is a lower bound
+        if json.load(open(os.path.join(OUT, "treat", f"main_{seed}_{c}.json")))["day240"]["F"]["censored"]:
+            ax.text(j - 0.28, f.loc[seed, c], f"≥ {f.loc[seed, c]:.1f}\n(censored)", fontsize=7.5, ha="right", va="center")
     ax.errorbar([j], [mm], yerr=[hh], fmt="_", color=OI["black"], ms=20, mew=1.6, elinewidth=1.2, zorder=3)
 ax.axhline(0, color=OI["black"], lw=0.7); ax.axvline(3.5, color=OI["black"], lw=0.5, ls=":")
 ax.set_xticks(range(len(modes))); ax.set_xticklabels([m[1] for m in modes], fontsize=8); ax.set_ylabel("Change of the fellow eye after 240 days (lines; positive = worse)")
